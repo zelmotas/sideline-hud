@@ -2013,11 +2013,32 @@ function detectGame(titles) {
       if (sc > bs || (sc === bs && sc && ev.state === 'in' && best?.state !== 'in')) { bs = sc; best = ev; bt = raw; }
     }
   }
-  if (!best || best.id === S.game?.id) { S.detectCand = ''; if (best) S.detected = { id: best.id, title: String(bt).slice(0, 60), at: now }; return; }
+  if (!best) { bcastGuess(titles, now); return; }
+  S.bcast = null;
+  if (best.id === S.game?.id) { S.detectCand = ''; if (best) S.detected = { id: best.id, title: String(bt).slice(0, 60), at: now }; return; }
   if (now < S.manualUntil) return;
   if (S.detectCand !== best.id) { S.detectCand = best.id; return; }                 // needs two scans in a row to switch
   S.detectCand = ''; S.detected = { id: best.id, title: String(bt).slice(0, 60), at: now };
   selectGame(best.id).then(() => toast(`Detected your game: ${best.away.abbr} @ ${best.home.abbr}`));
+}
+
+/* Broadcaster fallback: tabs titled just "TSN Live", "Sportsnet", "Peacock" etc. never name the teams. If one is open, guess from the live games. */
+const BCAST = /\b(tsn\d?|sportsnet|rds|cbc sports|espn\d?|fox sports|fox|cbs sports|cbs|nbc|peacock|prime video|youtube tv|yt tv|nfl\+|nfl network|nfl game pass|dazn|fubo|sling|hulu|paramount\+|netflix)\b/i;
+function bcastGuess(titles, now) {
+  const raw = (titles || []).find(x => { const t = String(x || ''); return t && !/sideline|claude/i.test(t) && BCAST.test(t); });
+  if (!raw) { S.bcast = null; S.detectCand = ''; return; }
+  const live = (S.sb?.events || []).filter(e => e.state === 'in');
+  S.bcast = { title: String(raw).slice(0, 60), n: live.length };
+  if (live.length === 1) {
+    const g = live[0];
+    if (g.id === S.game?.id) { S.detected = { id: g.id, title: S.bcast.title, at: now, guess: true }; return; }
+    if (now < S.manualUntil) return;
+    if (S.detectCand !== g.id) { S.detectCand = g.id; return; }
+    S.detectCand = ''; S.detected = { id: g.id, title: S.bcast.title, at: now, guess: true };
+    selectGame(g.id).then(() => toast(`Your tab doesn’t name the teams, so I picked ${g.away.abbr} @ ${g.home.abbr} (the only live game). Wrong? Tap ⚙ and choose.`));
+  } else if (live.length > 1 && now - (S.bcastAsk || 0) > 10 * 60000 && now >= S.manualUntil) {
+    S.bcastAsk = now; toast('Looks like you’re on ' + (S.bcast.title.match(BCAST)?.[0] || 'a stream').toUpperCase() + ' — tap ⚙ and pick which game');
+  }
 }
 function pickGame(id) { S.manualUntil = Date.now() + 10 * 60000; return selectGame(id); }
 
@@ -2139,7 +2160,7 @@ function renderSheet() {
     <div class="row"><div>${seg('beginner', [[1, 'Beginner help: on'], [0, 'off']], CFG.beginner ? 1 : 0)}</div><div><small class="lrn">${learnedCount()}/${GLOSSARY.length} terms learned · <a id="lrnReset">reset</a></small></div></div>
     <label>What I’m watching</label>
     <div class="row"><div>${seg('autoDetect', [[1, 'Auto-detect my game'], [0, 'Manual']], CFG.autoDetect ? 1 : 0)}</div></div>
-    ${S.detected && CFG.autoDetect ? `<small class="det">Matched from a window titled “${esc(S.detected.title)}”</small>` : (DESK.exe && CFG.autoDetect ? '<small class="det">Open your game in a window whose title names the teams, or pick it above.</small>' : '')}
+    ${S.detected && CFG.autoDetect ? `<small class="det">${S.detected.guess ? 'Guessed (only live game) from' : 'Matched from'} a window titled “${esc(S.detected.title)}”</small>` : (S.bcast && CFG.autoDetect ? `<small class="det">Found “${esc(S.bcast.title)}” but it doesn’t name the teams${S.bcast.n > 1 ? ' and ' + S.bcast.n + ' games are live — pick yours above (I’ll remember for 10 min).' : '.'}</small>` : (DESK.exe && CFG.autoDetect ? '<small class="det">Open your game in a window whose title names the teams, or pick it above.</small>' : ''))}
     <label>Stream delay <b id="dlv">${CFG.delay ? CFG.delay + 's' : 'live'}</b> <small>(holds the HUD back so it never spoils your stream)</small></label>
     <input type="range" id="dly" min="0" max="90" value="${CFG.delay}">
     <div class="row">${S.sync ? (S.sync.step === 1 ? '<button class="btn" id="syCancel">Waiting for the next play… (cancel)</button>' : '<button class="btn pri" id="syNow">NOW — I just saw that play</button>') : '<button class="btn pri" id="syGo">⏱ Sync to my stream</button>'}</div>

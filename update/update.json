@@ -1,7 +1,7 @@
 {
- "version": "2.0.0",
+ "version": "2.0.1",
  "minLoader": 1,
- "notes": "Initial release",
+ "notes": "Detects TSN/Sportsnet/streaming tabs that don't name the teams",
  "files": [
   {
    "path": "icon.png",
@@ -10,8 +10,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "7bd6e953e2033a08aa2ab7b9fe75880d99506d4888a8e74c9dad53c4406f0ae8",
-   "size": 392720
+   "sha256": "5f5f619bbb6c9fbf30104b7fc348b575f1c1f7fb9e75f4ba8cd6e149f5dd5430",
+   "size": 394581
   },
   {
    "path": "main-core.js",
@@ -35,8 +35,8 @@
   },
   {
    "path": "version.json",
-   "sha256": "706cd711498cdb5bce52e405a88e428ccf4fac9d4319e9dabdd5dc7834d06587",
-   "size": 23
+   "sha256": "3a0cfb9a0b2fc3d7a2a82a3dd1eb1d06b35809c9c15d1cf17ca91ec4754a0eeb",
+   "size": 20
   }
  ]
 }
