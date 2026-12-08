@@ -1,0 +1,42 @@
+{
+ "version": "2.0.0",
+ "minLoader": 1,
+ "notes": "Initial release",
+ "files": [
+  {
+   "path": "icon.png",
+   "sha256": "307e2ccbdab25390a923e49246218552dd130920e8eb30b864b340ba2cdec56c",
+   "size": 32557
+  },
+  {
+   "path": "index.html",
+   "sha256": "7bd6e953e2033a08aa2ab7b9fe75880d99506d4888a8e74c9dad53c4406f0ae8",
+   "size": 392720
+  },
+  {
+   "path": "main-core.js",
+   "sha256": "33cca3a5bc719af43bce3f851055fbcb3c5cbe8664d7e3922b6dd48472d63133",
+   "size": 8851
+  },
+  {
+   "path": "overlay.html",
+   "sha256": "2803bd57bcac0024c67bf6885c090476dde12bc3f3fd4d71e1467e1399cdd596",
+   "size": 231923
+  },
+  {
+   "path": "preload-ovl.js",
+   "sha256": "644423534264af548ecb472b36f53ea60c0333ad256478348dc1e44ba14751e3",
+   "size": 209
+  },
+  {
+   "path": "preload.js",
+   "sha256": "cfd18670f7ac6a677cc0d52159134c381cd726c1d605c9d71db254e7290b7dec",
+   "size": 563
+  },
+  {
+   "path": "version.json",
+   "sha256": "706cd711498cdb5bce52e405a88e428ccf4fac9d4319e9dabdd5dc7834d06587",
+   "size": 23
+  }
+ ]
+}
