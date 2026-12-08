@@ -1,7 +1,7 @@
 {
- "version": "2.0.1",
+ "version": "2.0.2",
  "minLoader": 1,
- "notes": "Detects TSN/Sportsnet/streaming tabs that don't name the teams",
+ "notes": "Sync now shows which play to look for",
  "files": [
   {
    "path": "icon.png",
@@ -10,8 +10,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "5f5f619bbb6c9fbf30104b7fc348b575f1c1f7fb9e75f4ba8cd6e149f5dd5430",
-   "size": 394581
+   "sha256": "a8042a5561faa0e5a23b01390d3152d9d5584da60ecd7defe9b7a2d7d4fc1d95",
+   "size": 395045
   },
   {
    "path": "main-core.js",
@@ -35,7 +35,7 @@
   },
   {
    "path": "version.json",
-   "sha256": "3a0cfb9a0b2fc3d7a2a82a3dd1eb1d06b35809c9c15d1cf17ca91ec4754a0eeb",
+   "sha256": "bbf2c57ad78826d2cb595bdd74eb986b958f81da3a110b31f7e0f2615c5abdd7",
    "size": 20
   }
  ]

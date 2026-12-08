@@ -1989,7 +1989,8 @@ function sendStrip(v) {
 
 /* ============================== STREAM SYNC ============================== */
 function syncStart() { S.sync = { step: 1, t0: null, expires: Date.now() + 240000 }; timers.sum = 0; toast('Sync started: wait for the next play…'); renderSheet(); }
-function syncSeen(p) { if (S.sync && S.sync.step === 1 && p._kind !== 'admin' && S.initialized) { S.sync.step = 2; S.sync.t0 = Date.now(); toast('A play just happened. Tap “NOW” the moment you see it finish on your stream.'); renderSheet(); } }
+function syncSeen(p) { if (S.sync && S.sync.step === 1 && p._kind !== 'admin' && S.initialized) { S.sync.step = 2; S.sync.t0 = Date.now(); S.sync.what = syncWhat(p); toast('Play found: ' + S.sync.what + ' — tap NOW when you see it on your stream.'); renderSheet(); } }
+function syncWhat(p) { const t = String(p.text || p.type || 'a play').replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim().slice(0, 110); const q = p.period?.number ?? p.period, c = p.clock?.displayValue ?? p.clock; return (q && typeof q !== 'object' ? (q > 4 ? 'OT' : 'Q' + q) + (c && typeof c !== 'object' ? ' ' + c : '') + ': ' : '') + t; }
 function syncTap() {
   if (!S.sync) return;
   if (S.sync.step === 1) return toast('Still waiting for the next play to come in…');
@@ -2163,7 +2164,7 @@ function renderSheet() {
     ${S.detected && CFG.autoDetect ? `<small class="det">${S.detected.guess ? 'Guessed (only live game) from' : 'Matched from'} a window titled “${esc(S.detected.title)}”</small>` : (S.bcast && CFG.autoDetect ? `<small class="det">Found “${esc(S.bcast.title)}” but it doesn’t name the teams${S.bcast.n > 1 ? ' and ' + S.bcast.n + ' games are live — pick yours above (I’ll remember for 10 min).' : '.'}</small>` : (DESK.exe && CFG.autoDetect ? '<small class="det">Open your game in a window whose title names the teams, or pick it above.</small>' : ''))}
     <label>Stream delay <b id="dlv">${CFG.delay ? CFG.delay + 's' : 'live'}</b> <small>(holds the HUD back so it never spoils your stream)</small></label>
     <input type="range" id="dly" min="0" max="90" value="${CFG.delay}">
-    <div class="row">${S.sync ? (S.sync.step === 1 ? '<button class="btn" id="syCancel">Waiting for the next play… (cancel)</button>' : '<button class="btn pri" id="syNow">NOW — I just saw that play</button>') : '<button class="btn pri" id="syGo">⏱ Sync to my stream</button>'}</div>
+    <div class="row">${S.sync ? (S.sync.step === 1 ? '<button class="btn" id="syCancel">Waiting for the next play… (cancel)</button>' : `<small class="det"><b>Look for this play on your stream:</b><br>${esc(S.sync.what || '')}</small><button class="btn pri" id="syNow">NOW — I just saw that play</button>`) : '<button class="btn pri" id="syGo">⏱ Sync to my stream</button>'}</div>
     ${DESK.exe ? `<label>On-screen overlay <small>(graphics over your game)</small></label>
     <div class="chips3">${[['on', 'Overlay'], ['lower', 'Player cards'], ['flash', 'Big moments'], ['strip', 'Score strip'], ['tips', 'Explainers']].map(([k, l]) => `<button class="tg ${CFG.ovl[k] ? 'on' : ''}" data-ov="${k}">${l}</button>`).join('')}</div>
     <div class="row"><button class="btn" id="ovEdit">✥ Move overlay pieces</button><button class="btn" id="ovTest">▶ Preview</button></div>
